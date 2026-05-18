@@ -15,6 +15,7 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
+        // Тут має бути 'category', а не 'category_id'
         $filters = $request->only(['search', 'category', 'min_price', 'max_price']);
 
         return view('content.products.index',[

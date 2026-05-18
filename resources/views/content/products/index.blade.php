@@ -12,8 +12,9 @@
             </div>
         </div>
     </div>
+
     <div id="editModal"
-         class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+         class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white p-5 border border-gray-400 rounded-xl shadow-lg max-w-md w-full mx-4">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="font-bold text-xl">Edit Product</h2>
@@ -22,6 +23,7 @@
             @include('components.admin.edit-product-form')
         </div>
     </div>
+
     <div id="deleteModal"
          class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white p-5 border border-gray-400 rounded-xl shadow-lg max-w-md w-full mx-4">

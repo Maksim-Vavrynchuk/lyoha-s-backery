@@ -6,7 +6,6 @@
         
         @if($cart && $cart->items->count() > 0)
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Cart Items -->
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-lg shadow-md p-6">
                         @foreach($cart->items as $item)
@@ -15,30 +14,51 @@
                                     <img src="{{ asset($item->product->getImage()) }}" alt="{{ $item->product->name }}" class="w-20 h-20 object-cover rounded">
                                     <div>
                                         <h3 class="font-semibold">{{ $item->product->name }}</h3>
-                                        <p class="text-gray-600">${{ number_format($item->price, 2) }}</p>
+                                        <p class="text-gray-600">{{ number_format($item->price, 2) }} грн</p>
                                     </div>
                                 </div>
                                 
                                 <div class="flex items-center space-x-4">
                                     <div class="flex items-center space-x-2">
-                                        <button onclick="updateQuantity({{ $item->id }}, {{ $item->quantity - 1 }})" 
-                                                class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center"
-                                                {{ $item->quantity <= 1 ? 'disabled' : '' }}>
-                                            -
-                                        </button>
-                                        <span class="w-12 text-center">{{ $item->quantity }}</span>
-                                        <button onclick="updateQuantity({{ $item->id }}, {{ $item->quantity + 1 }})" 
-                                                class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center">
-                                            +
-                                        </button>
+                                        {{-- КНОПКА МІНУС --}}
+                                        <form action="{{ route('cart.update', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="quantity" value="{{ $item->quantity - 1 }}">
+                                            <button type="submit" 
+                                                    class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center"
+                                                    {{ $item->quantity <= 1 ? 'disabled' : '' }}>
+                                                -
+                                            </button>
+                                        </form>
+
+                                        <span class="w-12 text-center font-bold">{{ $item->quantity }}</span>
+
+                                        {{-- КНОПКА ПЛЮС --}}
+                                        <form action="{{ route('cart.update', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
+                                            <button type="submit" 
+                                                    class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center">
+                                                +
+                                            </button>
+                                        </form>
                                     </div>
                                     
-                                    <div class="text-right">
-                                        <p class="font-semibold">${{ number_format($item->quantity * $item->price, 2) }}</p>
-                                        <button onclick="removeFromCart({{ $item->id }})" 
-                                                class="text-red-500 hover:text-red-700 text-sm">
-                                            Remove
-                                        </button>
+                                    <div class="text-right min-w-[100px]">
+                                        <p class="font-semibold text-lg">{{ number_format($item->quantity * $item->price, 2) }} грн</p>
+                                        
+                                        {{-- КНОПКА ВИДАЛЕННЯ --}}
+                                        <form action="{{ route('cart.remove', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" 
+                                                    onclick="return confirm('Remove this item?')"
+                                                    class="text-red-500 hover:text-red-700 text-sm font-bold transition-colors">
+                                                Remove
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
@@ -46,35 +66,34 @@
                     </div>
                 </div>
                 
-                <!-- Cart Summary -->
                 <div class="lg:col-span-1">
                     <div class="bg-white rounded-lg shadow-md p-6">
                         <h2 class="text-xl font-semibold mb-4">Order Summary</h2>
                         
-                        <div class="space-y-2 mb-4">
+                        <div class="space-y-2 mb-4 text-gray-700">
                             <div class="flex justify-between">
                                 <span>Subtotal:</span>
-                                <span>${{ number_format($total, 2) }}</span>
+                                <span>{{ number_format($total, 2) }} грн</span>
                             </div>
-                            <div class="flex justify-between">
+                            <div class="flex justify-between text-green-600">
                                 <span>Shipping:</span>
                                 <span>Free</span>
                             </div>
-                            <div class="flex justify-between font-semibold text-lg pt-2 border-t">
+                            <div class="flex justify-between font-bold text-xl pt-2 border-t text-gray-900">
                                 <span>Total:</span>
-                                <span>${{ number_format($total, 2) }}</span>
+                                <span>{{ number_format($total, 2) }} грн</span>
                             </div>
                         </div>
                         
                         <form action="{{ route('checkout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="w-full bg-lime-500 text-white py-3 rounded-lg hover:bg-lime-600 transition">
+                            <button type="submit" class="w-full bg-lime-500 text-white py-4 rounded-xl font-bold hover:bg-lime-600 transition shadow-lg shadow-lime-100">
                                 Proceed to Checkout
                             </button>
                         </form>
                         
-                        <a href="{{ route('product.index') }}" class="block w-full text-center py-3 mt-2 text-gray-600 hover:text-gray-800">
-                            Continue Shopping
+                        <a href="{{ route('product.index') }}" class="block w-full text-center py-3 mt-4 text-gray-500 hover:text-gray-800 font-medium transition">
+                            ← Continue Shopping
                         </a>
                     </div>
                 </div>
@@ -88,54 +107,10 @@
                 </div>
                 <h2 class="text-2xl font-semibold mb-2">Your cart is empty</h2>
                 <p class="text-gray-600 mb-6">Looks like you haven't added any products to your cart yet.</p>
-                <a href="{{ route('product.index') }}" class="inline-block bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition">
+                <a href="{{ route('product.index') }}" class="inline-block bg-lime-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-lime-600 transition">
                     Start Shopping
                 </a>
             </div>
         @endif
     </div>
 @endsection
-
-@push('scripts')
-<script>
-function updateQuantity(itemId, newQuantity) {
-    if (newQuantity < 1) return;
-    
-    fetch(`/cart/${itemId}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify({
-            quantity: newQuantity
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            location.reload();
-        }
-    })
-    .catch(error => console.error('Error:', error));
-}
-
-function removeFromCart(itemId) {
-    if (confirm('Are you sure you want to remove this item from your cart?')) {
-        fetch(`/cart/${itemId}`, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            }
-        })
-        .catch(error => console.error('Error:', error));
-    }
-}
-</script>
-@endpush

@@ -1,5 +1,4 @@
-<div class="flex flex-col justify-center items-center border border-gray-300 shadow-sm rounded-lg
- hover:shadow-lg w-48 p-4 min-h-60 gap-4 hover:cursor-pointer hover:scale-105 transition">
+<div class="flex flex-col justify-center items-center border border-gray-300 shadow-sm rounded-lg hover:shadow-lg w-48 p-4 min-h-60 gap-4 hover:cursor-pointer hover:scale-105 transition">
     <a href="{{route('product.show', $product)}}">
         <div class="flex flex-col justify-center items-center gap-4">
             <h3>{{$product->name}}</h3>
@@ -9,13 +8,21 @@
     </a>
     @auth
         <div class="flex flex-col gap-2 w-full">
-            <button onclick="addToCart({{ $product->id }})" 
-                    class="w-full bg-lime-500 text-white py-2 px-4 rounded-lg hover:bg-lime-600 transition flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
-                Add to Cart
-            </button>
+            
+            {{-- ВИПРАВЛЕНА КНОПКА ДОДАВАННЯ В КОШИК --}}
+            <form action="{{ route('cart.add') }}" method="POST" class="w-full">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <input type="hidden" name="quantity" value="1">
+                
+                <button type="submit" 
+                        class="w-full bg-lime-500 text-white py-2 px-4 rounded-lg hover:bg-lime-600 transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Add to Cart
+                </button>
+            </form>
             
             @if((Auth::user())->is_admin)
                 <div class="flex gap-2">

@@ -34,11 +34,14 @@ class Product extends Model
 
     public function getImage()
     {
+        // 1. Перевіряємо, чи є картинка в базі і чи існує вона фізично
         if ($this->image_path && Storage::disk('public')->exists($this->image_path)) {
             return Storage::url($this->image_path);
         }
 
-        return 'storage/placeholders/default.png';
+        // 2. Магія: генеруємо стильну заглушку з назвою товару!
+        // Розмір 600x400, колір фону персиковий (ffccaa), текст темний
+        return 'https://placehold.co/600x400/ffccaa/333333?font=Montserrat&text=' . urlencode($this->name);
     }
 
     public function reviews()

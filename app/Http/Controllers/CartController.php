@@ -16,6 +16,7 @@ class CartController extends Controller
         $this->cartRepository = $cartRepository;
         $this->cartItemRepository = $cartItemRepository;
     }
+
     public function index()
     {
         $cart = $this->cartRepository->getCartWithItems(auth()->id());
@@ -28,12 +29,16 @@ class CartController extends Controller
 
     public function add(Request $request)
     {
-        $request->validate(['product_id' => 'required|exists:products,id', 'quantity' => 'integer|min:1']);
+        $request->validate([
+            'product_id' => 'required|exists:products,id', 
+            'quantity' => 'integer|min:1'
+        ]);
 
         $cart = $this->cartRepository->getOrCreateCart(auth()->id());
-        $cartItem = $this->cartItemRepository->addToCart($cart->id, $request->product_id, $request->quantity);
+        $this->cartItemRepository->addToCart($cart->id, $request->product_id, $request->quantity);
 
-        return response()->json(['success' => true, 'message' => 'Product added to cart']);
+        // Повертаємо назад із повідомленням
+        return redirect()->back()->with('success', 'Смаколик додано до кошика! 🥐');
     }
 
     public function update(Request $request, $cartItemId)
@@ -42,14 +47,14 @@ class CartController extends Controller
 
         $this->cartItemRepository->updateQuantity($cartItemId, $request->quantity);
 
-        return response()->json(['success' => true]);
+        return redirect()->back();
     }
 
     public function remove($cartItemId)
     {
         $this->cartItemRepository->removeFromCart($cartItemId);
 
-        return response()->json(['success' => true]);
+        return redirect()->back()->with('success', 'Товар видалено з кошика 🗑️');
     }
 
     public function getCounter()
